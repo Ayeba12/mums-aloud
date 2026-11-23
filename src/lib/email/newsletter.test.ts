@@ -32,6 +32,12 @@ describe("newsletter welcome email", () => {
     expect(html).toContain("&lt;script&gt;x");
   });
 
+  it("lays each magazine card out as two inline blocks, so it stacks on narrow screens without media queries", () => {
+    const html = newsletterWelcomeEmail({ email: "a@example.com" }, { origin }).html;
+    expect(html.match(/class="gift-cover" style="display:inline-block;vertical-align:top;width:136px;"/g)).toHaveLength(2);
+    expect(html.match(/class="gift-body" style="display:inline-block;vertical-align:top;width:100%;max-width:400px;"/g)).toHaveLength(2);
+  });
+
   it("tells people about the magazines before they sign up, with no dashes in the copy", () => {
     expect(newsletterDialog.intro).toMatch(/two free editions of Mama's Escape/);
     expect(newsletterDialog.giftCaption).toMatch(/Free when you join/);

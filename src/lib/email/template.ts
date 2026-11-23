@@ -84,23 +84,23 @@ export function photoCard(image: EmailImage, origin: string): string {
 export type Button = { label: string; href: string; variant?: "primary" | "secondary" };
 
 /**
- * Pill buttons as links: berry with the marigold arrow circle for the primary action, a berry
- * outline for the secondary. Both keep a 48px height and read as plain links where styles are lost.
+ * A "bulletproof" pill: the colour sits on a table cell (so Outlook and every app that drops styles still
+ * shows it), the link inside carries the padding, and the label may wrap rather than overflow a narrow
+ * screen. Primary is berry with the marigold arrow circle, secondary a berry outline; both are 48px tall.
  */
 export function button({ label, href, variant = "primary" }: Button): string {
-  // The label never breaks inside the pill; on phones the `btn` class makes the pill the full column width.
-  const common = `display:inline-block;${bodyFont}font-size:16px;line-height:24px;font-weight:700;text-decoration:none;border-radius:9999px;white-space:nowrap;`;
+  const text = `${bodyFont}font-size:16px;font-weight:700;text-decoration:none;`;
   if (variant === "secondary") {
-    return `<a class="btn" href="${escape(href)}" style="${common}padding:10px 24px;border:2px solid ${palette.berry};color:${palette.berry};">${escape(label)}</a>`;
+    return `<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td class="btn-cell" align="center" style="border:2px solid ${palette.berry};border-radius:9999px;"><a class="btn" href="${escape(href)}" style="display:inline-block;padding:8px 24px;line-height:28px;${text}color:${palette.berry};border-radius:9999px;">${escape(label)}</a></td></tr></table>`;
   }
-  const arrow = `<span style="display:inline-block;width:32px;height:32px;line-height:32px;border-radius:9999px;background:${palette.marigold};color:${palette.ink};text-align:center;font-size:18px;margin-left:12px;vertical-align:middle;" aria-hidden="true">&rarr;</span>`;
-  return `<a class="btn" href="${escape(href)}" style="${common}padding:8px 8px 8px 24px;background:${palette.berry};color:${palette.onAction};">${escape(label)}${arrow}</a>`;
+  const arrow = `<span aria-hidden="true" style="display:inline-block;vertical-align:middle;width:32px;height:32px;line-height:32px;margin-left:12px;border-radius:9999px;background:${palette.marigold};color:${palette.ink};text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;">&#8594;</span>`;
+  return `<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td class="btn-cell" align="center" bgcolor="${palette.berry}" style="background:${palette.berry};border-radius:9999px;"><a class="btn" href="${escape(href)}" style="display:inline-block;padding:8px 8px 8px 24px;line-height:32px;${text}color:${palette.onAction};border-radius:9999px;"><span style="vertical-align:middle;">${escape(label)}</span>${arrow}</a></td></tr></table>`;
 }
 
 /**
- * Buttons side by side, 12px apart. They are inline blocks rather than table cells, so where there is
- * not room for both the second drops below the first in every inbox; on phones (the head's media
- * query, which Gmail and Apple Mail honour) each takes a full-width row of its own.
+ * Buttons side by side, 12px apart, as inline blocks that drop below one another wherever there is no
+ * room, in every inbox, with no help from media queries. On phones that honour the head's media query,
+ * each one also takes the full width of the column.
  */
 export function buttonRow(buttons: Button[]): string {
   const items = buttons
@@ -159,15 +159,15 @@ body{margin:0;padding:0;background:${palette.canvas};-webkit-text-size-adjust:10
 table{border-collapse:collapse;}
 img{border:0;outline:none;text-decoration:none;}
 a{color:${palette.berry};}
-@media (max-width:620px){.wrap{width:100% !important;}.pad{padding-left:8px !important;padding-right:8px !important;}}
-@media (max-width:480px){.btn-wrap{display:block !important;margin:0 0 12px !important;}.btn{display:block !important;text-align:center !important;white-space:normal !important;}.stack{display:block !important;width:auto !important;}.stack-top{padding:20px 20px 0 !important;}.stack-body{padding:16px 20px 12px !important;}}
+@media (max-width:480px){.btn-wrap{display:block !important;margin:0 0 12px !important;}.btn-table{width:100% !important;}.btn{display:block !important;text-align:center !important;}}
 </style>
 </head>
 <body style="margin:0;padding:0;background:${palette.canvas};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escape(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${palette.canvas};">
-<tr><td align="center" style="padding:24px 16px 40px;">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;">
+<tr><td align="center" style="padding:24px 12px 40px;">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" class="wrap" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;margin:0 auto;">
 <tr><td align="center" style="padding:8px 0 24px;"><a href="${origin}/" style="text-decoration:none;"><img src="${origin}/email/logo.png" alt="${escape(siteConfig.name)}" width="120" height="62" style="display:block;width:120px;height:62px;"></a></td></tr>
 <tr><td class="pad" style="padding:0 8px;">${body}</td></tr>
 <tr><td class="pad" style="padding:24px 8px 0;">
@@ -178,6 +178,7 @@ a{color:${palette.berry};}
 </td></tr></table>
 </td></tr>
 </table>
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
 </table>
 </body>

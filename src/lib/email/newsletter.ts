@@ -16,19 +16,29 @@ export const giftCovers: Record<NewsletterGift["id"], { src: string; width: numb
 
 const bodyFont = `font-family:${fonts.body};`;
 
-/** One magazine: the cover on the left, the edition, title, summary and download button on the right. */
+/**
+ * One magazine: the cover beside the edition, title, summary and download button where there is room,
+ * the cover above them where there is not. Two inline blocks do this on their own (no media query, so it
+ * holds in Gmail, Outlook.com and every app that drops styles); Outlook on Windows gets a two-cell table.
+ */
 export function giftCard(gift: NewsletterGift, origin: string): string {
   const cover = giftCovers[gift.id];
-  const displayHeight = Math.round((cover.height * 120) / cover.width);
+  const coverWidth = 112;
+  const displayHeight = Math.round((cover.height * coverWidth) / cover.width);
   const meta = `${gift.edition} · ${gift.pages} pages`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${palette.card};border-radius:16px;margin:0 0 16px;"><tr>
-<td class="stack stack-top" width="136" valign="top" style="padding:20px 0 20px 20px;width:136px;"><a href="${escape(gift.pdf)}" style="text-decoration:none;"><img src="${origin}${cover.src}" alt="The cover of Mama's Escape, ${escape(gift.edition)}" width="120" height="${displayHeight}" style="display:block;width:120px;height:auto;border-radius:8px;border:1px solid ${palette.line};"></a></td>
-<td class="stack stack-body" valign="top" style="padding:20px 20px 12px 16px;">
+  const inner = `font-size:16px;line-height:24px;`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${palette.card};border-radius:16px;margin:0 0 16px;"><tr><td style="padding:20px 8px 12px;font-size:0;line-height:0;">
+<!--[if mso]><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="136" valign="top"><![endif]-->
+<div class="gift-cover" style="display:inline-block;vertical-align:top;width:136px;"><div style="padding:0 12px 16px;${inner}"><a href="${escape(gift.pdf)}" style="text-decoration:none;"><img src="${origin}${cover.src}" alt="The cover of Mama's Escape, ${escape(gift.edition)}" width="${coverWidth}" height="${displayHeight}" style="display:block;width:${coverWidth}px;height:auto;border-radius:8px;border:1px solid ${palette.line};"></a></div></div>
+<!--[if mso]></td><td valign="top"><![endif]-->
+<div class="gift-body" style="display:inline-block;vertical-align:top;width:100%;max-width:400px;"><div style="padding:0 12px;${inner}">
 <p style="margin:0 0 4px;${bodyFont}font-size:13px;line-height:20px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:${palette.secondary};">${escape(meta)}</p>
 <p style="margin:0 0 8px;font-family:${fonts.heading};font-size:22px;line-height:28px;color:${palette.ink};">${escape(gift.title)}</p>
 <p style="margin:0 0 16px;${bodyFont}font-size:15px;line-height:24px;color:${palette.text};">${escape(gift.summary)}</p>
 <div class="btn-wrap" style="display:inline-block;margin:0 0 8px;">${button({ label: welcomeEmail.download, href: gift.pdf })}</div>
-<p style="margin:0;${bodyFont}font-size:13px;line-height:20px;color:${palette.secondary};">PDF, ${escape(gift.size)}</p>
+<p style="margin:0 0 8px;${bodyFont}font-size:13px;line-height:20px;color:${palette.secondary};">PDF, ${escape(gift.size)}</p>
+</div></div>
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>`;
 }
 
