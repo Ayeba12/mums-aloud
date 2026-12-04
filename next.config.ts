@@ -38,6 +38,16 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Vercel's Hobby plan allows 5,000 image transformations a month, and each width of each photo
+    // counts once, then again whenever its copy expires (owner, 4 Dec 2026). So: keep copies for
+    // 31 days (WordPress sends max-age 7 days, which made every CMS image re-transform weekly), and
+    // make fewer widths, enough for phones to 2x laptops. `sizes` values on the site are all covered:
+    // the smallest is 4rem (64px, 128px at 2x). One format (WebP) and one quality, set explicitly.
+    minimumCacheTTL: 2678400,
+    deviceSizes: [640, 828, 1080, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
+    formats: ["image/webp"],
+    qualities: [75],
     remotePatterns: [
       // The CMS media library (whichever host WORDPRESS_API_URL names), plus both known homes of it.
       { protocol: "https", hostname: new URL(wordpressOrigin).hostname, pathname: "/wp-content/uploads/**" },

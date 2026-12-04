@@ -24,7 +24,7 @@ export function SiteHeader() {
           joinShortLabel="Join us"
           brand={
             <Link href="/" className="inline-flex shrink-0 rounded-control" aria-label="Mums Aloud home">
-              <Image src="/brand/mumsaloud-logo.webp" alt="" width={92} height={48} priority className="h-10 w-auto" />
+              <Image src="/brand/mumsaloud-logo.webp" unoptimized alt="" width={92} height={48} priority className="h-10 w-auto" />
             </Link>
           }
         />
